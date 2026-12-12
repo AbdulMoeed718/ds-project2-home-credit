@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home Credit Default Risk Prediction</title>
+<style>
+  @page {
+    size: A4;
+    margin: 2cm 2cm 2.2cm 2cm;
+    @top-left { content: ""; }
+    @top-center { content: ""; }
+    @top-right { content: ""; }
+    @bottom-left { content: ""; }
+    @bottom-right { content: ""; }
+    @bottom-center { content: counter(page); font-size: 9pt; color: #555; }
+  }
+  body {
+    font-family: "Times New Roman", Georgia, serif;
+    font-size: 11.5pt;
+    line-height: 1.5;
+    color: #111;
+    max-width: 17cm;
+    margin: 0 auto;
+  }
+  h1 { font-size: 20pt; text-align: center; margin: 0.3em 0; }
+  h2 { font-size: 15pt; margin-top: 1.6em; border-bottom: 1px solid #444; padding-bottom: 3px; }
+  h3 { font-size: 12.5pt; margin-top: 1.2em; }
+  p { text-align: justify; margin: 0.5em 0; }
+  .center { text-align: center; }
+  .title-block p { text-align: center; margin: 0.2em 0; }
+  .uni { font-size: 15pt; font-weight: bold; }
+  .small { font-size: 9.5pt; color: #333; }
+  table { border-collapse: collapse; width: 100%; margin: 0.8em 0; font-size: 10pt; }
+  th, td { border: 1px solid #555; padding: 4px 6px; vertical-align: top; text-align: left; }
+  th { background: #e8e8e8; }
+  table.tight { font-size: 8.3pt; }
+  table.tight th, table.tight td { padding: 3px 4px; }
+  td.num { text-align: right; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; }
+  figure { margin: 1em 0; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+  figure img { max-width: 100%; height: auto; border: 1px solid #ccc; }
+  figcaption { font-size: 9.5pt; color: #333; margin-top: 4px; text-align: center; }
+  .page1 { page-break-after: always; }
+  ul, ol { margin: 0.4em 0 0.6em 1.2em; }
+  li { margin: 0.2em 0; }
+  .formula { text-align: center; margin: 0.6em 0; }
+</style>
+</head>
+<body>
+
+<!-- ============================ PAGE 1 ============================ -->
+<div class="page1">
+  <div class="title-block">
+    <p class="uni">National University of Computer &amp; Emerging Sciences (FAST-NUCES)</p>
+    <p><b>Department of Software Engineering</b></p>
+    <p>Data Science (Fall 2026)</p>
+    <p>Course Instructor: Dr. Rabia Maqsood</p>
+    <br>
+    <h1>Home Credit Default Risk Prediction</h1>
+    <p><b>Data Science Final Project (Project II)</b></p>
+    <p class="small">A leak-free binary classification pipeline on the Home Credit Default Risk dataset</p>
+  </div>
+
+  <h2>Group Members and Work Distribution</h2>
+  <table>
+    <tr><th style="width:55%">Group Member</th><th>Roll Number</th></tr>
+    <tr><td>Abdul Moeed</td><td>23F-0532</td></tr>
+    <tr><td>Umer Hassan</td><td>23F-0717</td></tr>
+  </table>
+
+  <table>
+    <tr><th style="width:8%">Phase</th><th style="width:36%">Part of the Project</th><th style="width:26%">Responsible Member</th><th>Main Deliverable</th></tr>
+    <tr><td>1</td><td>Data acquisition, missing value handling, anomaly fixes, stratified split</td><td>Abdul Moeed</td><td>Cleaning script and cleaned datasets</td></tr>
+    <tr><td>2</td><td>Exploratory data analysis and statistical testing</td><td>Abdul Moeed</td><td>Five EDA figures and test results</td></tr>
+    <tr><td>3</td><td>Feature engineering, encoding and scaling</td><td>Abdul Moeed</td><td>Seven new features and model-ready matrices</td></tr>
+    <tr><td>4</td><td>OLS experiment, logistic regression suite, tree models</td><td>Umer Hassan</td><td>Five trained models and OLS failure figure</td></tr>
+    <tr><td>5</td><td>Cross validation, threshold tuning, test evaluation, odds ratios</td><td>Umer Hassan</td><td>Model leaderboard and diagnostic plots</td></tr>
+    <tr><td>6</td><td>Documentation, GitHub repository, final report</td><td>Abdul Moeed and Umer Hassan</td><td>This report and the GitHub repository</td></tr>
+  </table>
+  <p class="small">Both members contributed to the cleaning, analysis, modeling and documentation and can explain every stage of the pipeline.</p>
+</div>
+
+<!-- ============================ SECTION 1 ============================ -->
+<h2>1. Data Acquisition and Cleaning (Phase 1)</h2>
+
+<h3>1.1 Dataset Overview</h3>
+<p>The dataset is the Home Credit Default Risk data provided on Google Classroom. Both CSV files matched the expected dimensions.</p>
+<table>
+  <tr><th>File</th><th>Rows</th><th>Columns</th><th>Notes</th></tr>
+  <tr><td><code>application_train.csv</code></td><td class="num">307,511</td><td class="num">122</td><td>Includes the Target column. 0 duplicate rows and 0 duplicate loan IDs.</td></tr>
+  <tr><td><code>application_test.csv</code></td><td class="num">48,744</td><td class="num">121</td><td>No Target column. 0 duplicate loan IDs.</td></tr>
+</table>
+<p>The Target column contains 282,686 repaid loans (91.93%) and 24,825 loans with payment difficulties (8.07%). The unlabelled test file was checked for the same anomalies as the training file and cleaned with the exact same rules, without being used for any model selection or parameter fitting.</p>
+
+<h3>1.2 Stratified Train, Validation and Test Split</h3>
+<p>Before fitting any imputer, threshold, encoder or scaler, the labelled dataset was divided into training, validation and test splits using stratified sampling with a fixed random seed of 42. Every statistic learned afterwards (medians, modes, column drop lists, outlier caps, category frequencies and scaler bounds) was computed on the training set only and then applied to the remaining sets to prevent data leakage.</p>
+<table>
+  <tr><th>Set</th><th>Rows</th><th>Share</th><th>Default Rate</th></tr>
+  <tr><td>Train</td><td class="num">215,257</td><td class="num">70%</td><td class="num">8.07%</td></tr>
+  <tr><td>Validation</td><td class="num">46,127</td><td class="num">15%</td><td class="num">8.07%</td></tr>
+  <tr><td>Test</td><td class="num">46,127</td><td class="num">15%</td><td class="num">8.07%</td></tr>
+</table>
+
+<h3>1.3 Types of Missing Values</h3>
+<p>Missing percentages were audited on the training set. The columns with the highest missingness were the apartment and building measurements (common area, non-living apartments, living apartments, floor counts, year built and land area), the building maintenance fund mode and car age. We grouped the missing entries into three categories.</p>
+<ul>
+  <li><b>Structural nulls.</b> The value does not apply to the applicant. Car age is missing for 100.0% of applicants who do not own a car, compared with only 0.01% of car owners. Years employed is missing for 38,756 pensioner records after replacing the sentinel placeholder.</li>
+  <li><b>Missing at random (MAR).</b> Missingness depends on another observed column. The building measurements go missing together depending on housing type, and occupation type is missing mostly for non-working applicants and pensioners.</li>
+  <li><b>Missing completely at random (MCAR).</b> Small isolated gaps with no visible pattern, such as annuity amount and goods price, where median or mode imputation is appropriate.</li>
+</ul>
+<p>Every column with more than 60% missing values in the training set was dropped, removing 17 columns where imputation would mostly invent synthetic numbers. For remaining columns with at least 10% missing values, we created binary missingness indicator flags (40 flags in total) before imputing so the models retain the pattern of missingness. Remaining numeric gaps were filled with the training median and categorical gaps with the training mode.</p>
+
+<h3>1.4 Anomalies, Time Columns and Outliers</h3>
+<ul>
+  <li><b>Employment placeholder.</b> Days employed equal to 365243 appeared in 38,756 training rows (55,374 in the full training file), whereas all valid employment counts are negative. We saved this indicator in a new Days Employed Anomaly Flag, replaced 365243 with a missing value, and imputed it later. This flag matches the XNA group in Organization Type (38,756 rows), confirming these applicants are pensioners.</li>
+  <li><b>Negative day counts.</b> Age, employment length, ID publish date and registration date were converted from negative days into positive years. Days since last phone change was converted to positive days. Applicant age in the training set spans from 21.0 to 69.0 years.</li>
+  <li><b>Rare gender entries.</b> Four applicants had XNA recorded for gender. Because this is not a valid category, it was replaced with a missing value and filled with the training mode.</li>
+  <li><b>Extreme outliers.</b> Total income reaches 117,000,000 against a median of 147,150, and credit reaches 4,050,000. Using the training set only, both features were capped at their 99th percentile (income at 472,500 and credit at 1,853,332.20). The 99th percentile was chosen instead of the interquartile range upper fence because income is naturally right-skewed and the IQR fence would clip too many normal applicants. Log-transformed copies of both columns were also added.</li>
+</ul>
+<p>After Phase 1 cleaning, all four datasets contained 146 columns and 0 missing values.</p>
+
+<!-- ============================ SECTION 2 ============================ -->
+<h2>2. Exploratory Data Analysis and Statistical Testing (Phase 2)</h2>
+<p>All exploratory plots and hypothesis tests were run strictly on the cleaned training set. Imputed rows were excluded from the density plots and statistical tests for External Source 3 and Years Employed so that median imputation would not create artificial spikes.</p>
+
+<h3>2.1 Class Imbalance and Why Accuracy Is Misleading</h3>
+<figure>
+  <img src="figures/01_target_distribution.png" alt="Target class distribution">
+  <figcaption>Figure 1. Target class distribution in the training set.</figcaption>
+</figure>
+<p>The training set contains 197,880 repaid loans (91.93%) and 17,377 defaults (8.07%), giving an imbalance ratio of 11.39 to 1. Accuracy is defined as follows.</p>
+<p class="formula">Accuracy = (TP + TN) / N</p>
+<p>A trivial baseline that predicts repaid (0) for every applicant has TP = 0 and TN = 197,880, achieving 197,880 / 215,257 = 91.93% accuracy while catching 0% of defaulters (recall = 0.0). By comparison, a useful classifier that catches 50% of defaulters with a 10% false alarm rate achieves (8,688.5 + 178,092) / 215,257 = 86.77% accuracy. Because a useless model achieves higher accuracy than a practical credit model, ROC-AUC, precision, recall and F1 score are used instead.</p>
+
+<h3>2.2 Continuous Risk Drivers and Hypothesis Tests</h3>
+<figure>
+  <img src="figures/02_continuous_kde.png" alt="KDE plots by target">
+  <figcaption>Figure 2. Kernel density estimates of key continuous features for repaid (0) and defaulted (1) loans.</figcaption>
+</figure>
+<p>We compared repaid and defaulted applicants using the non-parametric Mann-Whitney U test and Welch two-sample t-test. Because the sample size exceeds 215,000 rows, p-values are extremely small across all variables, so we examine median shifts alongside test significance.</p>
+<table>
+  <tr><th>Feature</th><th>Median, Repaid (Target 0)</th><th>Median, Default (Target 1)</th><th>Mann-Whitney U p-value</th></tr>
+  <tr><td>External Source 2</td><td class="num">0.5734</td><td class="num">0.4414</td><td class="num">&lt; 0.001</td></tr>
+  <tr><td>External Source 3</td><td class="num">0.5460</td><td class="num">0.3808</td><td class="num">&lt; 0.001</td></tr>
+  <tr><td>Age (years)</td><td class="num">43.49</td><td class="num">39.09</td><td class="num">2.06e-296</td></tr>
+  <tr><td>Years Employed</td><td class="num">4.64</td><td class="num">3.35</td><td class="num">6.26e-256</td></tr>
+</table>
+<p>Defaulters have substantially lower external credit bureau scores, shorter employment history and a median age roughly four years younger than applicants who repay.</p>
+
+<h3>2.3 Categorical Risk Profiles</h3>
+<figure>
+  <img src="figures/03_categorical_default_rates.png" alt="Default rates by category">
+  <figcaption>Figure 3. Default rate by category with applicant counts annotated on each bar.</figcaption>
+</figure>
+<p>Chi-square tests of independence confirmed statistically significant differences in default rates across categorical attributes (all p-values below 0.001).</p>
+<table>
+  <tr><th>Feature</th><th>Higher Risk Group</th><th>Default Rate</th><th>Lower Risk Group</th><th>Default Rate</th><th>Chi-square p-value</th></tr>
+  <tr><td>Gender</td><td>Male</td><td class="num">10.14%</td><td>Female</td><td class="num">7.00%</td><td class="num">1.41e-142</td></tr>
+  <tr><td>Education</td><td>Lower secondary</td><td class="num">11.00%</td><td>Academic degree</td><td class="num">0.96%</td><td class="num">6.69e-149</td></tr>
+  <tr><td>Occupation</td><td>Low-skill laborers</td><td class="num">17.91%</td><td>Accountants</td><td class="num">4.56%</td><td class="num">1.40e-283</td></tr>
+</table>
+<p>Small categories such as academic degree holders (104 applicants) are interpreted alongside the sample counts displayed on each bar.</p>
+
+<h3>2.4 Correlation and Multicollinearity Audit</h3>
+<figure>
+  <img src="figures/05_top_correlations.png" alt="Top correlations with target">
+  <figcaption>Figure 4. Top positive and negative Pearson correlations with Target.</figcaption>
+</figure>
+<table>
+  <tr><th>Direction</th><th>Feature</th><th>Correlation with Target</th></tr>
+  <tr><td>Negative</td><td><code>EXT_SOURCE_2</code></td><td class="num">-0.1600</td></tr>
+  <tr><td>Negative</td><td><code>EXT_SOURCE_3</code></td><td class="num">-0.1549</td></tr>
+  <tr><td>Negative</td><td><code>EXT_SOURCE_1</code></td><td class="num">-0.0992</td></tr>
+  <tr><td>Negative</td><td><code>AGE_YEARS</code></td><td class="num">-0.0792</td></tr>
+  <tr><td>Negative</td><td><code>YEARS_EMPLOYED</code></td><td class="num">-0.0642</td></tr>
+  <tr><td>Positive</td><td><code>REGION_RATING_CLIENT_W_CITY</code></td><td class="num">+0.0610</td></tr>
+  <tr><td>Positive</td><td><code>REGION_RATING_CLIENT</code></td><td class="num">+0.0584</td></tr>
+  <tr><td>Positive</td><td><code>REG_CITY_NOT_WORK_CITY</code></td><td class="num">+0.0513</td></tr>
+</table>
+<figure>
+  <img src="figures/04_correlation_heatmap.png" alt="Correlation heatmap">
+  <figcaption>Figure 5. Correlation heatmap of top predictors and Target.</figcaption>
+</figure>
+<p>External credit scores show the strongest individual correlations with default. Across all numeric columns, 296 pairs had an absolute correlation above 0.90, mostly caused by duplicate missingness flags across building measurements and credit bureau query columns. Specifically, the Days Employed Anomaly Flag and Employment Phone Flag had an exact correlation of -1.000, while Region Rating Client and Region Rating Client With City had a correlation of 0.951. These redundancies were addressed in Phase 3 and through L1/L2 regularization in Phase 4.</p>
+
+<!-- ============================ SECTION 3 ============================ -->
+<h2>3. Feature Engineering, Encoding and Scaling (Phase 3)</h2>
+
+<h3>3.1 Domain Financial Ratios</h3>
+<p>Seven domain features were created using identical formulas across all splits, with safe division replacing any undefined value with the training median.</p>
+<table>
+  <tr><th>Feature</th><th>Formula</th><th>Financial Interpretation</th></tr>
+  <tr><td><code>CREDIT_INCOME_RATIO</code></td><td>Credit amount / Total income</td><td>Total loan size relative to annual income</td></tr>
+  <tr><td><code>ANNUITY_INCOME_RATIO</code></td><td>Annuity / Total income</td><td>Annual repayment burden relative to income</td></tr>
+  <tr><td><code>CREDIT_TERM</code></td><td>Annuity / Credit amount</td><td>Payment rate per unit of credit (shorter vs longer term)</td></tr>
+  <tr><td><code>GOODS_PRICE_RATIO</code></td><td>Goods price / Credit amount</td><td>Proportion of loan backed by financed goods</td></tr>
+  <tr><td><code>EMPLOYED_AGE_RATIO</code></td><td>Years employed / Age</td><td>Proportion of adult life spent in current employment</td></tr>
+  <tr><td><code>EXT_SOURCE_MEAN</code></td><td>Mean of the three external scores</td><td>Combined external credit bureau score</td></tr>
+  <tr><td><code>INCOME_PER_FAMILY_MEMBER</code></td><td>Total income / Family members</td><td>Household income available per family member</td></tr>
+</table>
+<p>External Source Mean achieved a Pearson correlation of -0.2201 with Target on the training set, outperforming every raw feature in the dataset. Goods Price Ratio (-0.0591) and Employed Age Ratio (-0.0504) also added predictive signal.</p>
+
+<h3>3.2 Redundant Column Removal</h3>
+<p>Using the training set only, we identified numeric pairs with correlation magnitude of at least 0.9999 and dropped 23 exact-duplicate columns. The Days Employed Anomaly Flag was preserved as required, while the duplicate Employment Phone Flag was removed so linear models do not suffer from exact collinearity.</p>
+
+<h3>3.3 Encoding and Scaling Pipeline</h3>
+<p>A scikit-learn ColumnTransformer was fitted strictly on the training set and applied to validation, test and unlabelled test splits.</p>
+<ul>
+  <li><b>High-cardinality encoding.</b> Organization Type contains 58 categories and was encoded using training set category frequencies, mapping unseen categories to 0.</li>
+  <li><b>Low-cardinality encoding.</b> The remaining 14 categorical columns were one-hot encoded with unknown categories ignored, producing 77 binary columns.</li>
+  <li><b>Numeric scaling.</b> The 66 continuous numeric features were scaled using RobustScaler (median and interquartile range) so remaining skewness does not distort linear weights.</li>
+  <li><b>Binary passthrough.</b> The 50 binary 0/1 columns were kept unscaled so their logistic regression coefficients convert directly into interpretable odds ratios.</li>
+</ul>
+<table>
+  <tr><th>Feature Group</th><th>Column Count</th></tr>
+  <tr><td>Robust-scaled numeric features</td><td class="num">66</td></tr>
+  <tr><td>One-hot encoded categorical features</td><td class="num">77</td></tr>
+  <tr><td>Unscaled binary indicator features</td><td class="num">50</td></tr>
+  <tr><td><b>Total model features</b></td><td class="num"><b>193</b></td></tr>
+</table>
+<p>All four transformed matrices (215,257, 46,127, 46,127 and 48,744 rows) contain 193 features with 0 missing values and 0 infinite values.</p>
+
+<h3>3.4 Handling Class Imbalance</h3>
+<p>Rather than generating synthetic samples via oversampling, we preserved the true empirical data distribution and handled the 11.39 to 1 class imbalance through balanced class weights during model training followed by validation-set probability threshold optimization.</p>
+
+<!-- ============================ SECTION 4 ============================ -->
+<h2>4. Binary Classification Modeling and OLS Experiment (Phase 4)</h2>
+
+<h3>4.1 Why OLS Linear Regression Fails for Binary Classification</h3>
+<p>To demonstrate why linear regression cannot be used for binary classification, we fitted an Ordinary Least Squares (OLS) model to the 0/1 Target and evaluated its predictions on the validation set.</p>
+<figure>
+  <img src="figures/06_ols_failure_diagnostic.png" alt="OLS failure diagnostic">
+  <figcaption>Figure 6. Left: OLS predicted values on validation with impossible regions marked. Right: residuals plotted against fitted values.</figcaption>
+</figure>
+<ul>
+  <li><b>Out-of-range predictions.</b> OLS predictions ranged from -0.2704 to 0.4198, placing 5,406 validation applicants (11.72%) below zero, which violates probability bounds.</li>
+  <li><b>Heteroscedasticity.</b> Because binary variance equals p(1 - p), residual variance expanded by a factor of 13.53 across predicted deciles. The Breusch-Pagan test confirmed non-constant error variance (LM statistic = 3039.9, p-value &lt; 0.001).</li>
+  <li><b>Outlier sensitivity.</b> Pushing five key predictors to extreme scaled values drove 99.95% to 100% of OLS predictions outside [0, 1], whereas logistic regression probabilities remained strictly bounded inside (0, 1).</li>
+</ul>
+
+<h3>4.2 Classification Models and Validation Tuning</h3>
+<p>All five classifiers were trained using balanced class weights and random seed 42, with hyperparameters selected on validation ROC-AUC.</p>
+<table>
+  <tr><th>Model</th><th>Selected Hyperparameters</th><th>Validation ROC-AUC</th><th>Training Behavior</th></tr>
+  <tr><td>Vanilla Logistic Regression</td><td>C = 1e5 (weak penalty baseline)</td><td class="num">0.7501</td><td>Train AUC 0.7512; coefficient L2 norm 1.8551.</td></tr>
+  <tr><td>Ridge (L2) Logistic Regression</td><td>Best C = 10.0 from [0.001, 0.01, 0.1, 1, 10]</td><td class="num">0.7503</td><td>Coefficient L2 norm shrunk to 1.6892 across correlated pairs.</td></tr>
+  <tr><td>Lasso (L1) Logistic Regression</td><td>Best C = 0.1 from [0.01, 0.1, 1]</td><td class="num">0.7504</td><td>Zeroed out 61 of 193 features, keeping 132 active predictors.</td></tr>
+  <tr><td>Decision Tree</td><td>Best max depth = 6 from [4, 6, 8, 10]</td><td class="num">0.7256</td><td>Train AUC 0.7363; overfits at depth 10 (train 0.7921 vs val 0.6931).</td></tr>
+  <tr><td>Random Forest</td><td>150 trees, max depth 12, min samples leaf 20</td><td class="num">0.7497</td><td>Train AUC 0.8443; bagging reduces single-tree variance.</td></tr>
+</table>
+<p>Regularized logistic regressions matched Random Forest on validation ranking while remaining fast and interpretable. Increasing Decision Tree depth from 6 to 10 clearly illustrated overfitting as training AUC climbed while validation AUC fell by over three percentage points.</p>
+
+<!-- ============================ SECTION 5 ============================ -->
+<h2>5. Model Evaluation, Threshold Optimization and Interpretability (Phase 5)</h2>
+
+<h3>5.1 Evaluation Protocol</h3>
+<p>Each model was evaluated using 5-fold stratified cross-validation on the training set (reporting mean and standard deviation of ROC-AUC). Decision thresholds were then tuned across 0.10 to 0.90 (step 0.01) strictly on the validation set to maximize Class-1 F1 score before evaluating once on the held-out test set.</p>
+
+<h3>5.2 Final Held-Out Test Leaderboard</h3>
+<table class="tight">
+  <tr>
+    <th>Model Name</th><th>CV ROC-AUC (mean &plusmn; std)</th><th>Test ROC-AUC</th><th>Default (0.50) P / R / F1</th><th>Tuned Thresh</th><th>Tuned P / R / F1</th><th>Test Log-Loss</th><th>Test Brier Score</th>
+  </tr>
+  <tr><td>Vanilla LR (C=1e5, balanced)</td><td>0.7481 &plusmn; 0.0065</td><td>0.7518</td><td>0.163 / 0.689 / 0.264</td><td>0.70</td><td>0.256 / 0.350 / 0.296</td><td>0.5904</td><td>0.2022</td></tr>
+  <tr><td>Ridge LR (L2, C=10.0, balanced)</td><td>0.7481 &plusmn; 0.0065</td><td>0.7519</td><td>0.163 / 0.690 / 0.264</td><td>0.69</td><td>0.248 / 0.365 / 0.295</td><td>0.5901</td><td>0.2021</td></tr>
+  <tr><td>Lasso LR (L1, C=0.1, balanced)</td><td>0.7486 &plusmn; 0.0063</td><td>0.7521</td><td>0.163 / 0.689 / 0.264</td><td>0.69</td><td>0.247 / 0.364 / 0.295</td><td>0.5900</td><td>0.2021</td></tr>
+  <tr><td>Decision Tree (max_depth=6, balanced)</td><td>0.7237 &plusmn; 0.0048</td><td>0.7290</td><td>0.158 / 0.622 / 0.253</td><td>0.62</td><td>0.202 / 0.445 / 0.278</td><td>0.6052</td><td>0.2085</td></tr>
+  <tr><td>Random Forest (150 trees, depth=12, balanced)</td><td>0.7472 &plusmn; 0.0061</td><td>0.7522</td><td>0.173 / 0.642 / 0.273</td><td>0.60</td><td>0.230 / 0.415 / 0.296</td><td>0.5603</td><td>0.1881</td></tr>
+</table>
+<p>Lasso Logistic Regression achieved the highest mean cross-validation ROC-AUC (0.7486) and was selected as our primary model. While Random Forest reached 0.7522 on the test set, the difference of 0.0001 to 0.0004 across the linear models and Random Forest is well within one cross-validation standard deviation (0.0063). Lasso is preferred because it performs automatic feature selection (retaining 132 features) and provides transparent odds ratios.</p>
+
+<h3>5.3 Calibration, Log-Loss and Brier Score</h3>
+<p>Log-Loss (0.5900 for Lasso) and Brier Score (0.2021) are elevated because balanced class weights upweight minority defaults by roughly 11.4 times, shifting predicted probabilities upward away from the true 8.07% base rate. While applicant risk ranking (ROC-AUC) remains strong, probability calibration would require post-hoc calibration if exact default probabilities were needed for pricing.</p>
+
+<h3>5.4 ROC and Precision-Recall Curves</h3>
+<figure>
+  <img src="figures/07_combined_roc_curves.png" alt="Combined ROC curves">
+  <figcaption>Figure 7. Combined ROC curves across all five models on the held-out test set.</figcaption>
+</figure>
+<figure>
+  <img src="figures/08_combined_pr_curves.png" alt="Combined precision recall curves">
+  <figcaption>Figure 8. Combined Precision-Recall curves on the test set compared against the 0.081 baseline default rate.</figcaption>
+</figure>
+<p>The three logistic regression curves and Random Forest curve track closely together well above the random diagonal and precision baseline, whereas the single Decision Tree lags behind across operating thresholds.</p>
+
+<h3>5.5 Impact of Threshold Optimization</h3>
+<figure>
+  <img src="figures/09_confusion_matrices_best.png" alt="Confusion matrices for the winning model">
+  <figcaption>Figure 9. Test set confusion matrices for Lasso Logistic Regression at threshold 0.50 (left) and tuned threshold 0.69 (right).</figcaption>
+</figure>
+<p>Raising the decision threshold from 0.50 to 0.69 reduced false positives on the test set from 13,179 down to 4,129, increasing precision from 0.163 to 0.247 and F1 score from 0.264 to 0.295, while trading off recall (from 0.689 to 0.364). In lending operations, the threshold can be adjusted based on the relative cost of approving a defaulting loan versus rejecting a creditworthy customer.</p>
+
+<h3>5.6 Odds Ratios from Lasso Logistic Regression</h3>
+<p>Exponentiating the Lasso coefficients yields Odds Ratios (OR), where OR above 1 indicates higher default odds and OR below 1 indicates lower default odds. Continuous features reflect a change of one RobustScaler unit (approximately one interquartile range), whereas binary flags compare presence (1) against absence (0).</p>
+<table>
+  <tr><th>Feature</th><th>Odds Ratio</th><th>Credit Risk Interpretation</th></tr>
+  <tr><td>Annuity Income Ratio (<code>ANNUITY_INCOME_RATIO</code>)</td><td class="num">1.3419</td><td>Each extra scaled unit increases default odds by 34.2%, reflecting heavier repayment strain relative to income.</td></tr>
+  <tr><td>Lower Secondary Education</td><td class="num">1.2745</td><td>Applicants with lower secondary education show 27.5% higher default odds than the baseline category.</td></tr>
+  <tr><td>External Source Mean (<code>EXT_SOURCE_MEAN</code>)</td><td class="num">0.5322</td><td>Each extra scaled unit reduces default odds by 46.8%, making external bureau scores the strongest protective predictor.</td></tr>
+  <tr><td>Academic Degree</td><td class="num">0.4282</td><td>Holding an academic degree lowers default odds by 57.2%, consistent with the 0.96% default rate observed in EDA.</td></tr>
+</table>
+<p>These directional effects match our exploratory findings and represent statistical associations within the historical loan portfolio rather than causal effects.</p>
+
+<h3>5.7 Error Analysis on the Test Set</h3>
+<p>Evaluating Lasso Logistic Regression at its tuned threshold of 0.69 on the test set reveals clear feature differences across true positives (caught defaulters), false positives (flagged good clients), false negatives (missed defaulters) and true negatives (accepted good clients) in original unscaled units.</p>
+<table>
+  <tr><th>Outcome Group</th><th>Count</th><th>External Source Mean</th><th>Age (years)</th><th>Credit Income Ratio</th></tr>
+  <tr><td>True Positive (TP)</td><td class="num">1,357</td><td class="num">0.329</td><td class="num">37.22</td><td class="num">3.68</td></tr>
+  <tr><td>False Positive (FP)</td><td class="num">4,129</td><td class="num">0.350</td><td class="num">36.77</td><td class="num">3.92</td></tr>
+  <tr><td>False Negative (FN)</td><td class="num">2,367</td><td class="num">0.487</td><td class="num">43.15</td><td class="num">3.89</td></tr>
+  <tr><td>True Negative (TN)</td><td class="num">38,274</td><td class="num">0.537</td><td class="num">45.04</td><td class="num">3.97</td></tr>
+</table>
+<p>Missed defaulters (false negatives, mean External Source Mean 0.487 and mean age 43.15 years) resemble accepted good applicants (true negatives, mean External Source Mean 0.537 and mean age 45.04 years) much more closely than caught defaulters (true positives, mean External Source Mean 0.329 and mean age 37.22 years). Conversely, false positives exhibit low external credit scores (0.350) and younger ages (36.77 years) similar to true positives, confirming that external bureau scores and applicant age drive the classification boundary.</p>
+
+<h3>5.8 Summary and Limitations</h3>
+<p>Our leak-free pipeline achieved a test ROC-AUC of 0.7521 using Lasso Logistic Regression while reducing the feature space from 193 to 132 predictors. Key limitations include modest precision due to the 8.07% default base rate, uncalibrated probabilities caused by balanced class weights, and reliance solely on the primary application table without supplementary bureau or installment tables.</p>
+
+<!-- ============================ SECTION 6 ============================ -->
+<h2>6. GitHub Repository and Reproducibility</h2>
+<p>All source code, notebooks, evaluation tables and diagnostic figures are maintained in a structured GitHub repository, with raw and processed CSV files excluded via <code>.gitignore</code>.</p>
+<p>Repository URL: <a href="https://github.com/AbdulMoeed718/ds-project2-home-credit">https://github.com/AbdulMoeed718/ds-project2-home-credit</a></p>
+<table>
+  <tr><th>Path</th><th>Contents</th></tr>
+  <tr><td><code>notebooks/</code></td><td>Reproducible Jupyter Notebook covering Phases 1 through 5</td></tr>
+  <tr><td><code>src/</code></td><td>Modular scripts: <code>audit_data.py</code>, <code>phase1_cleaning.py</code>, <code>phase2_eda.py</code>, <code>phase3_features.py</code>, <code>phase4_modeling.py</code>, <code>phase5_evaluation.py</code>, <code>phase6_build_docs.py</code></td></tr>
+  <tr><td><code>reports/</code></td><td>Consolidated PDF report, model leaderboard CSV, Lasso odds ratios CSV and nine PNG figures in <code>figures/</code></td></tr>
+  <tr><td><code>slides/</code></td><td>Presentation slides for project viva</td></tr>
+  <tr><td><code>data/</code></td><td>Raw and processed datasets excluded from version control</td></tr>
+  <tr><td><code>requirements.txt</code></td><td>Pinned Python library versions</td></tr>
+  <tr><td><code>README.md</code></td><td>Setup guide, Google Classroom dataset steps and final test leaderboard</td></tr>
+</table>
+
+<h3>6.1 Steps to Reproduce</h3>
+<ol>
+  <li>Download the dataset archive from Google Classroom and place <code>application_train.csv</code> and <code>application_test.csv</code> inside <code>data/</code>.</li>
+  <li>Install dependencies in a Python environment using <code>pip install -r requirements.txt</code>.</li>
+  <li>Run <code>phase1_cleaning.py</code> through <code>phase5_evaluation.py</code> sequentially from the project root to regenerate all processed splits, trained models, evaluation tables and figures.</li>
+</ol>
+<p>Both group members committed deliverables directly to the repository from their respective GitHub accounts, maintaining a transparent development history across all project phases.</p>
+
+</body>
+</html>
