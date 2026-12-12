@@ -1,0 +1,25 @@
+feature,type,coef,odds_ratio,effect,meaning
+FLAG_DOCUMENT_2,0/1 flag,0.6798,1.9734,having this (1 vs 0) raises default odds by 97.3%,
+AMT_REQ_CREDIT_BUREAU_HOUR_IS_MISSING,0/1 flag,0.3464,1.414,having this (1 vs 0) raises default odds by 41.4%,
+FLAG_DOCUMENT_3,0/1 flag,0.337,1.4008,having this (1 vs 0) raises default odds by 40.1%,
+FLAG_DOCUMENT_5,0/1 flag,0.3078,1.3604,having this (1 vs 0) raises default odds by 36.0%,
+ANNUITY_INCOME_RATIO,scaled,0.2941,1.3419,+1 scaled unit raises default odds by 34.2%,repayment burden relative to income
+FLAG_DOCUMENT_6,0/1 flag,0.2788,1.3215,having this (1 vs 0) raises default odds by 32.2%,
+REGION_RATING_CLIENT_W_CITY,scaled,0.2621,1.2996,+1 scaled unit raises default odds by 30.0%,rating of the client region and city
+OCCUPATION_TYPE_Low-skill Laborers,0/1 flag,0.2588,1.2954,having this (1 vs 0) raises default odds by 29.5%,
+NAME_EDUCATION_TYPE_Lower secondary,0/1 flag,0.2426,1.2745,having this (1 vs 0) raises default odds by 27.5%,
+EXT_SOURCE_1_IS_MISSING,0/1 flag,0.2207,1.247,having this (1 vs 0) raises default odds by 24.7%,
+REG_CITY_NOT_LIVE_CITY,0/1 flag,0.2139,1.2385,having this (1 vs 0) raises default odds by 23.8%,
+NAME_INCOME_TYPE_Unemployed,0/1 flag,0.1785,1.1954,having this (1 vs 0) raises default odds by 19.5%,
+NAME_EDUCATION_TYPE_Academic degree,0/1 flag,-0.8482,0.4282,having this (1 vs 0) lowers default odds by 57.2%,
+FLAG_DOCUMENT_13,0/1 flag,-0.7012,0.496,having this (1 vs 0) lowers default odds by 50.4%,
+EXT_SOURCE_MEAN,scaled,-0.6308,0.5322,+1 scaled unit lowers default odds by 46.8%,average of the 3 external credit scores
+FLAG_DOCUMENT_16,0/1 flag,-0.4582,0.6324,having this (1 vs 0) lowers default odds by 36.8%,
+FLAG_DOCUMENT_18,0/1 flag,-0.4337,0.6481,having this (1 vs 0) lowers default odds by 35.2%,
+FLAG_DOCUMENT_15,0/1 flag,-0.4315,0.6496,having this (1 vs 0) lowers default odds by 35.0%,
+AMT_GOODS_PRICE,scaled,-0.3539,0.7019,+1 scaled unit lowers default odds by 29.8%,
+FLOORSMAX_MEDI,scaled,-0.3502,0.7045,+1 scaled unit lowers default odds by 29.5%,
+FLAG_DOCUMENT_14,0/1 flag,-0.3138,0.7306,having this (1 vs 0) lowers default odds by 26.9%,
+CODE_GENDER_F,0/1 flag,-0.3126,0.7315,having this (1 vs 0) lowers default odds by 26.8%,
+EXT_SOURCE_3,scaled,-0.293,0.746,+1 scaled unit lowers default odds by 25.4%,external credit score 3
+FLAG_CONT_MOBILE,0/1 flag,-0.2632,0.7686,having this (1 vs 0) lowers default odds by 23.1%,
