@@ -64,9 +64,9 @@ plt.savefig('reports/figures/01_target_distribution.png', dpi=150)
 plt.close()
 
 # ---------------------------------------------------------------
-# 2a. Continuous features: KDE by TARGET + statistical tests
-# Imputed values would create fake spikes, so rows that were
-# imputed (flag = 1) are left out of these plots and tests.
+# 2a. Continuous features: KDE by TARGET + statistical tests 
+# 3  Imputed values would create fake spikes, so rows that were
+# 4 imputed (flag = 1) are left out of these plots and tests.
 # ---------------------------------------------------------------
 print()
 print('========== 2a. CONTINUOUS FEATURES ==========')
@@ -169,8 +169,10 @@ plt.close()
 # ---------------------------------------------------------------
 # 3. Correlation and multicollinearity
 # ---------------------------------------------------------------
+
+
 print()
-print('========== 3. CORRELATION AUDIT ==========')
+print('================ 3. CORRELATION AUDIT =================')
 num = X.select_dtypes(include=[np.number])
 print('Numeric columns used:', num.shape[1])
 
